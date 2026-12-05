@@ -15,7 +15,7 @@ builder.Services.AddCors(b =>
     {
         b.AddDefaultPolicy(p =>
         {
-            p.AllowAnyHeader().AllowAnyMethod().WithOrigins("http://localhost:5173");
+            p.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins("http://localhost:5173");
         });
     });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
