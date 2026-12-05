@@ -1,8 +1,9 @@
 using System.Text.RegularExpressions;
 
 using Schiza.Shared.Requests;
+using Schiza.Application.Rules;
 
-namespace Schiza.Application.Legacy;
+namespace Schiza.Application;
 
 public static class StaticRuleMatcher
 {
@@ -24,8 +25,7 @@ public static class StaticRuleMatcher
         };
         if (value is null) return false;
         if (rule.MatchType == RuleMatchType.Contains) return value.Contains(rule.Pattern, StringComparison.OrdinalIgnoreCase);
-        try { return Regex.IsMatch(value, rule.Pattern, RegexOptions, RegexTimeout); }
-        catch (RegexMatchTimeoutException) { return false; }
+        return Regex.IsMatch(value, rule.Pattern, RegexOptions, RegexTimeout);
     }
 
     public static bool TryValidatePattern(RuleMatchType type, string pattern, out string? error)

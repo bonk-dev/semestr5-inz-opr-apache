@@ -1,8 +1,4 @@
-using Schiza.Shared.Requests;
-
-namespace Schiza.Application.Legacy;
-
-public enum Verdict { Safe, Unsafe }
+namespace Schiza.Application;
 
 public sealed record ClassificationResult(
     Verdict Verdict,
@@ -15,16 +11,4 @@ public sealed record ClassificationResult(
     string? DetectionJson = null)
 {
     public static ClassificationResult Safe { get; } = new(Verdict.Safe, 0.0, null, null);
-}
-
-public interface IRequestClassifier : IClassifier
-{
-}
-
-public sealed class ClassificationFailedException : Exception
-{
-    public ClassificationFailedException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }

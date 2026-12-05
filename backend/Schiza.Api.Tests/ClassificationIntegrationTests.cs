@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using Schiza.Application;
-using Schiza.Application.Legacy;
+using Schiza.Application.Rules;
 using Schiza.Infrastructure;
 using Schiza.Shared.Requests;
 
@@ -17,7 +17,7 @@ public sealed class ClassificationIntegrationTests
     public async Task StaticRuleMatchesRequestBody()
     {
         FakeRuleStore rules = new(new StaticRule(1, "Body attack", null, RuleField.Body, RuleMatchType.Contains, "DROP TABLE", 1, true, DateTimeOffset.UtcNow));
-        StaticRuleClassifier classifier = new(rules);
+        StaticRuleClassifier classifier = new(rules, NullLogger<StaticRuleClassifier>.Instance);
         ClassificationResult result = await classifier.ClassifyAsync(Request(body: "DROP TABLE users"), CancellationToken.None);
 
         Assert.True(result.StaticRulesMatched);
@@ -29,7 +29,7 @@ public sealed class ClassificationIntegrationTests
     public async Task DisabledRuleDoesNotMatch()
     {
         FakeRuleStore rules = new(new StaticRule(1, "Body attack", null, RuleField.Body, RuleMatchType.Contains, "DROP TABLE", 1, false, DateTimeOffset.UtcNow));
-        StaticRuleClassifier classifier = new(rules);
+        StaticRuleClassifier classifier = new(rules, NullLogger<StaticRuleClassifier>.Instance);
 
         ClassificationResult result = await classifier.ClassifyAsync(Request(body: "DROP TABLE users"), CancellationToken.None);
 
@@ -40,7 +40,7 @@ public sealed class ClassificationIntegrationTests
     [Fact]
     public async Task CombinedClassifierUsesOrAndPreservesAnomalyScore()
     {
-        StaticRuleClassifier staticClassifier = new(new FakeRuleStore(new StaticRule(1, "Path attack", null, RuleField.Path, RuleMatchType.Contains, "/attack", 1, true, DateTimeOffset.UtcNow)));
+        StaticRuleClassifier staticClassifier = new(new FakeRuleStore(new StaticRule(1, "Path attack", null, RuleField.Path, RuleMatchType.Contains, "/attack", 1, true, DateTimeOffset.UtcNow)), NullLogger<StaticRuleClassifier>.Instance);
         FakeAnomalyDetector detector = new(new ClassificationResult(Verdict.Safe, .271828, "Autoencoder", null, false, false, .271828, "{\"is_anomaly\":false,\"anomaly_score\":0.271828}"));
         CombinedRequestClassifier classifier = new(staticClassifier, detector);
 
@@ -57,7 +57,7 @@ public sealed class ClassificationIntegrationTests
     public async Task AutoencoderDetectionMakesSafeStaticResultUnsafe()
     {
         CombinedRequestClassifier classifier = new(
-            new StaticRuleClassifier(new FakeRuleStore()),
+            new StaticRuleClassifier(new FakeRuleStore(), NullLogger<StaticRuleClassifier>.Instance),
             new FakeAnomalyDetector(new ClassificationResult(Verdict.Unsafe, .812345, "Autoencoder", null, false, true, .812345, "{\"is_anomaly\":true,\"anomaly_score\":0.812345}")));
 
         ClassificationResult result = await classifier.ClassifyAsync(Request(), CancellationToken.None);

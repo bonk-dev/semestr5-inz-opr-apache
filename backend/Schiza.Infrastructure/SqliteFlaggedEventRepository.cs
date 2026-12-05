@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 using Schiza.Application;
-using Schiza.Application.Legacy;
+using Schiza.Application.Events;
 using Schiza.Domain;
 using Schiza.Shared.Requests;
 
@@ -48,12 +48,11 @@ public sealed class SqliteFlaggedEventRepository(IConfiguration configuration, T
         catch (SqliteException) { }
     }
 
-    public Task<FlaggedEvent?> AddIfNewAsync(ApacheRequest request, string rawLogLine, JsonDocument detection, CancellationToken cancellationToken)
+    public Task<FlaggedEvent?> AddIfNewAsync(ApacheRequest request, string rawLogLine, PythonDetectionResult detection, CancellationToken cancellationToken)
     {
-        using JsonDocument document = JsonDocument.Parse(detection.RootElement.GetRawText());
-        bool isAnomaly = document.RootElement.TryGetProperty("is_anomaly", out JsonElement flag) && flag.ValueKind == JsonValueKind.True;
-        double score = document.RootElement.TryGetProperty("anomaly_score", out JsonElement scoreElement) && scoreElement.ValueKind == JsonValueKind.Number ? scoreElement.GetDouble() : 1.0;
-        ClassificationResult classification = new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, score, null, null, false, isAnomaly, isAnomaly ? score : null, document.RootElement.GetRawText());
+        bool isAnomaly = detection.IsAnomaly;
+        double score = detection.AnomalyScore ?? 1.0;
+        ClassificationResult classification = new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, score, detection.Severity, null, false, isAnomaly, detection.AnomalyScore, JsonSerializer.Serialize(detection, JsonSerializerOptions.Web));
         return AddIfNewAsync(request, rawLogLine, classification, EventSource.LogAnalysis, cancellationToken);
     }
 

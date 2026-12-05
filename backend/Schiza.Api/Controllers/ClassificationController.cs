@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 using Schiza.Application;
-using Schiza.Application.Legacy;
+using Schiza.Application.Events;
 using Schiza.Shared.Requests;
 
 namespace Schiza.Api.Controllers;

@@ -20,10 +20,10 @@ public sealed class PythonAnomalyDetectorTests
             null, "test-agent", "localhost", null, null,
             null, new RequestBody("application/x-www-form-urlencoded", "name=attack"));
 
-        using JsonDocument result = await detector.PredictAsync(request, CancellationToken.None);
+        PythonDetectionResult result = await detector.PredictAsync(request, CancellationToken.None);
 
-        Assert.True(result.RootElement.GetProperty("is_anomaly").GetBoolean());
-        Assert.Equal("high", result.RootElement.GetProperty("severity").GetString());
+        Assert.True(result.IsAnomaly);
+        Assert.Equal("high", result.Severity);
         using JsonDocument input = JsonDocument.Parse(handler.RequestBody!);
         Assert.Equal("name=attack", input.RootElement.GetProperty("body").GetString());
     }

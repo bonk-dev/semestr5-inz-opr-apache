@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using Schiza.Application.Legacy;
+using Schiza.Application;
+using Schiza.Application.Rules;
 using Schiza.Infrastructure;
 
 namespace Schiza.Api.Controllers;

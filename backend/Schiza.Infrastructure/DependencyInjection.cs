@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using Schiza.Application;
-using Schiza.Application.Legacy;
+using Schiza.Application.Rules;
 using Schiza.LogEngine.Parsing;
 
 namespace Schiza.Infrastructure;

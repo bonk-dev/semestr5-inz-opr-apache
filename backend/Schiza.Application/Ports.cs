@@ -1,6 +1,6 @@
-using Schiza.Application.Legacy;
 using Schiza.Domain;
 using Schiza.Shared.Requests;
+using Schiza.Application.Events;
 
 namespace Schiza.Application;
 
@@ -10,7 +10,7 @@ public interface IAnomalyDetector : IClassifier
 
 public interface IClassifier
 {
-    Task<Legacy.ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken);
+    Task<ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken);
 }
 
 public interface IFlaggedEventRepository
