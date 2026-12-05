@@ -1,5 +1,9 @@
 import axios from "axios";
-
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    skipAuthRedirect?: boolean;
+  }
+}
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   timeout: 10_000,
@@ -19,7 +23,7 @@ apiClient.interceptors.response.use(
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
-      !error.config?.url?.startsWith("/api/auth/") // 401 z logowania i /me obsługują inne miejsca
+      !error.config?.url?.skipAuthRedirect
     ) {
       onUnauthorized?.();
     }
