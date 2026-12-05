@@ -1,6 +1,4 @@
-using Schiza.Api.Contracts;
-
-namespace Schiza.Api.Mocks;
+namespace Schiza.Application.Rules;
 
 public interface IRuleStore
 {

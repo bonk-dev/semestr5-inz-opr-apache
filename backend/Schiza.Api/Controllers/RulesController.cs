@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using Schiza.Application.Legacy;
+using Schiza.Application;
+using Schiza.Application.Rules;
 using Schiza.Infrastructure;
 
 namespace Schiza.Api.Controllers;
@@ -30,7 +31,7 @@ public sealed class RulesController(IRuleStore rules) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public ActionResult<StaticRule> Create(CreateRuleRequest request)
     {
-        if (!RuleMatcher.TryValidatePattern(request.MatchType, request.Pattern, out string? error))
+        if (!StaticRuleMatcher.TryValidatePattern(request.MatchType, request.Pattern, out string? error))
         {
             ModelState.AddModelError(nameof(request.Pattern), $"Invalid regular expression: {error}");
             return ValidationProblem(ModelState);

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
@@ -29,7 +28,12 @@ public sealed class SqliteFlaggedEventRepositoryTests
             ApacheRequest request = new(IPAddress.Loopback, DateTimeOffset.UtcNow,
                 new RequestLine(RequestLineKind.Parsed, "GET /attack HTTP/1.1", "GET", "/attack", null, "HTTP/1.1"),
                 null, "test-agent", "localhost", null, null, null);
-            using JsonDocument detection = JsonDocument.Parse("{\"is_anomaly\":true,\"severity\":\"high\",\"xai\":{\"reason\":\"test\"}}");
+            PythonDetectionResult detection = new()
+            {
+                IsAnomaly = true,
+                Severity = "high",
+                AdditionalData = new() { ["xai"] = System.Text.Json.JsonDocument.Parse("{\"reason\":\"test\"}").RootElement.Clone() },
+            };
 
             FlaggedEvent? saved = await repository.AddIfNewAsync(request, "raw apache line", detection, CancellationToken.None);
             FlaggedEvent? loaded = await repository.GetAsync(saved!.Id, CancellationToken.None);
@@ -37,6 +41,10 @@ public sealed class SqliteFlaggedEventRepositoryTests
             Assert.NotNull(loaded);
             Assert.Equal("raw apache line", loaded.RawLogLine);
             Assert.Contains("xai", loaded.DetectionJson, StringComparison.Ordinal);
+            Assert.Equal("LogAnalysis", loaded.Source);
+            SqliteFlaggedEventRepository reopened = new(configuration, TimeProvider.System, NullLogger<SqliteFlaggedEventRepository>.Instance);
+            await reopened.InitializeAsync(CancellationToken.None);
+            Assert.NotNull(await reopened.GetAsync(saved.Id, CancellationToken.None));
         }
         finally
         {
@@ -62,7 +70,7 @@ public sealed class SqliteFlaggedEventRepositoryTests
             ApacheRequest template = new(IPAddress.Loopback, now,
                 new RequestLine(RequestLineKind.Parsed, "GET /retention HTTP/1.1", "GET", "/retention", null, "HTTP/1.1"),
                 null, "test-agent", "localhost", null, null, null);
-            using JsonDocument detection = JsonDocument.Parse("{\"is_anomaly\":true,\"severity\":\"high\"}");
+            PythonDetectionResult detection = new() { IsAnomaly = true, Severity = "high" };
 
             await repository.AddIfNewAsync(template with { Timestamp = now.AddDays(-31) }, "old apache line", detection, CancellationToken.None);
             FlaggedEvent? recent = await repository.AddIfNewAsync(template with { Timestamp = now.AddDays(-29) }, "recent apache line", detection, CancellationToken.None);

@@ -33,6 +33,7 @@ var app = builder.Build();
 
 using (IServiceScope scope = app.Services.CreateScope())
 {
+    await scope.ServiceProvider.GetRequiredService<SqliteRuleStore>().InitializeAsync(CancellationToken.None);
     await scope.ServiceProvider.GetRequiredService<SqliteFlaggedEventRepository>().InitializeAsync(CancellationToken.None);
 }
 
