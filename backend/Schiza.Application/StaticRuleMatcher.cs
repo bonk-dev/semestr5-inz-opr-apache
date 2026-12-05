@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 
-using Schiza.Shared.Requests;
 using Schiza.Application.Rules;
+using Schiza.Shared.Requests;
 
 namespace Schiza.Application;
 

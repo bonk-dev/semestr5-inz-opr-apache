@@ -1,9 +1,10 @@
 using System.Text.RegularExpressions;
 
+using Microsoft.Extensions.Logging;
+
 using Schiza.Application;
 using Schiza.Application.Rules;
 using Schiza.Shared.Requests;
-using Microsoft.Extensions.Logging;
 
 namespace Schiza.Infrastructure;
 

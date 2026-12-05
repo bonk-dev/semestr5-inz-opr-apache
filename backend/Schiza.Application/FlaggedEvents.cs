@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 
+using Schiza.Application.Events;
 using Schiza.Domain;
 using Schiza.Shared.Requests;
-using Schiza.Application.Events;
 
 namespace Schiza.Application;
 
