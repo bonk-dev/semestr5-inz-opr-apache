@@ -23,7 +23,7 @@ apiClient.interceptors.response.use(
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
-      !error.config?.url?.skipAuthRedirect
+      !error.config?.skipAuthRedirect
     ) {
       onUnauthorized?.();
     }
