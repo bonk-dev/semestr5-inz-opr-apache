@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 
-using Schiza.Application;
+using Schiza.Application.Authentication;
 
 using ApplicationAuthenticationService = Schiza.Application.IAuthenticationService;
 
@@ -28,7 +28,4 @@ public sealed class AuthController(ApplicationAuthenticationService authenticati
 
     [HttpGet("me")]
     public IActionResult Me() => User.Identity?.IsAuthenticated == true ? Ok(new { username = User.Identity.Name }) : Unauthorized();
-
 }
-
-public sealed record LoginRequest(string Username, string Password);

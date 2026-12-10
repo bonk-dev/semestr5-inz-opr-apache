@@ -18,6 +18,7 @@ namespace Schiza.Shared.Requests;
 /// <param name="Response">
 /// Response data, or null in blocking mode, where the request is classified before it is handled.
 /// </param>
+/// <param name="Body">Request body from the ModSecurity audit log, or null when it is not known.</param>
 public sealed record ApacheRequest(
     [property: JsonConverter(typeof(IPAddressJsonConverter))] IPAddress ClientIp,
     DateTimeOffset Timestamp,

@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using Schiza.Application.Legacy;
+using Schiza.Application;
+using Schiza.Application.Events;
 
 namespace Schiza.Api.Controllers;
 
 [ApiController]
 [Authorize(Roles = "Admin")]
 [Route("events")]
-public sealed class EventsController(IEventStore events) : ControllerBase
+public sealed class EventsController(FlaggedEventQueries events) : ControllerBase
 {
     /// <summary>
     /// Lists classified events with their classification, newest first.
@@ -19,10 +20,10 @@ public sealed class EventsController(IEventStore events) : ControllerBase
     [HttpGet]
     [ProducesResponseType<EventPage>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public EventPage Query([FromQuery] EventQuery query) => events.Query(query);
+    public Task<EventPage> Query([FromQuery] EventQuery query, CancellationToken cancellationToken) => events.ListEventsAsync(query, cancellationToken);
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:long}")]
     [ProducesResponseType<SecurityEvent>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<SecurityEvent> Get(int id) => events.Get(id) is { } securityEvent ? securityEvent : NotFound();
+    public async Task<ActionResult<SecurityEvent>> Get(long id, CancellationToken cancellationToken) => await events.GetEventAsync(id, cancellationToken) is { } securityEvent ? securityEvent : NotFound();
 }

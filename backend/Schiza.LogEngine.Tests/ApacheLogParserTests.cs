@@ -10,7 +10,7 @@ public class ApacheLogParserTests
     private const string SyntheticPrefix =
         """203.0.113.7 - - [04/Nov/2026:15:18:21 +0100] "GET / HTTP/1.1" 200 458 "-" "curl/8.0" 294 "example.org" example.org:443 TLSv1.3""";
 
-    private static readonly IApacheLogParser Parser = new ApacheLogParser();
+    private static readonly ApacheLogParser Parser = new();
 
     public static TheoryData<string> AllLabels => [.. LabeledFixture.AccessLog.Labels];
 
