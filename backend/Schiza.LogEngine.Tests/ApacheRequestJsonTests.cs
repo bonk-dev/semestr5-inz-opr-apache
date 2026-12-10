@@ -7,7 +7,7 @@ namespace Schiza.LogEngine.Tests;
 
 public class ApacheRequestJsonTests
 {
-    private static readonly IApacheLogParser Parser = new ApacheLogParser();
+    private static readonly ApacheLogParser Parser = new();
 
     public static TheoryData<string> AllLabels => [.. LabeledFixture.AccessLog.Labels];
 

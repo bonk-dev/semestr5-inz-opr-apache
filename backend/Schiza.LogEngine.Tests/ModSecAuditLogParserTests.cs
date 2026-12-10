@@ -8,7 +8,7 @@ namespace Schiza.LogEngine.Tests;
 
 public class ModSecAuditLogParserTests
 {
-    private static readonly IModSecAuditLogParser Parser = new ModSecAuditLogParser();
+    private static readonly ModSecAuditLogParser Parser = new();
 
     public static TheoryData<string> AllLabels => [.. LabeledFixture.ModSecAuditLog.Labels];
 

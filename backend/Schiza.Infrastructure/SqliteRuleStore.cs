@@ -47,7 +47,7 @@ public sealed class SqliteRuleStore(IConfiguration configuration, TimeProvider t
     {
         if (!request.Field.HasValue)
         {
-            throw new ArgumentNullException(nameof(request.Field));
+            throw new ArgumentException("Rule field is required.", nameof(request));
         }
 
         lock (_lock)

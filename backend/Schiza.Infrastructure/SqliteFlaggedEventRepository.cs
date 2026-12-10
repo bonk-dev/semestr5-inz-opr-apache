@@ -125,7 +125,10 @@ public sealed class SqliteFlaggedEventRepository(IConfiguration configuration, T
             command.CommandText = "DELETE FROM FlaggedEvents WHERE EventTimeUtc < $cutoff";
             command.Parameters.AddWithValue("$cutoff", cutoffUtc.UtcDateTime.ToString("O"));
             int deleted = await command.ExecuteNonQueryAsync(cancellationToken);
-            logger.LogInformation("Retencja zdarzeń: usunięto {DeletedCount} rekordów starszych niż {CutoffUtc}", deleted, cutoffUtc);
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation("Retencja zdarzeń: usunięto {DeletedCount} rekordów starszych niż {CutoffUtc}", deleted, cutoffUtc);
+            }
             return deleted;
         }
         catch (SqliteException exception) { logger.LogError(exception, "Błąd czyszczenia retencji"); throw; }
