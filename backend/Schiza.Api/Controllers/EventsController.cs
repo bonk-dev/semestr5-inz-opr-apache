@@ -18,16 +18,12 @@ public sealed class EventsController(FlaggedEventQueries events) : ControllerBas
     /// Only unsafe requests are stored, safe requests are not kept (client addresses are personal data).
     /// </remarks>
     [HttpGet]
-    [ProducesResponseType<FlaggedEventPage>(StatusCodes.Status200OK)]
+    [ProducesResponseType<EventPage>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<FlaggedEventPage>> Query([FromQuery] EventQuery query, CancellationToken cancellationToken)
-    {
-        (IReadOnlyList<Schiza.Domain.FlaggedEvent> items, int total) = await events.ListAsync(query, cancellationToken);
-        return Ok(new FlaggedEventPage(items, total));
-    }
+    public Task<EventPage> Query([FromQuery] EventQuery query, CancellationToken cancellationToken) => events.ListEventsAsync(query, cancellationToken);
 
     [HttpGet("{id:long}")]
-    [ProducesResponseType<Schiza.Domain.FlaggedEvent>(StatusCodes.Status200OK)]
+    [ProducesResponseType<SecurityEvent>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<Schiza.Domain.FlaggedEvent>> Get(long id, CancellationToken cancellationToken) => await events.GetAsync(id, cancellationToken) is { } securityEvent ? securityEvent : NotFound();
+    public async Task<ActionResult<SecurityEvent>> Get(long id, CancellationToken cancellationToken) => await events.GetEventAsync(id, cancellationToken) is { } securityEvent ? securityEvent : NotFound();
 }

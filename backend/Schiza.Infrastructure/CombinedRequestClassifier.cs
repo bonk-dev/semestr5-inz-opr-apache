@@ -1,4 +1,4 @@
-using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 using Schiza.Application;
 using Schiza.Application.Classification;
@@ -6,26 +6,40 @@ using Schiza.Shared.Requests;
 
 namespace Schiza.Infrastructure;
 
-public sealed class CombinedRequestClassifier(StaticRuleClassifier staticRules, IAnomalyDetector autoencoder) : IRequestClassifier
+public sealed class CombinedRequestClassifier(StaticRuleClassifier staticRules, IAnomalyDetector autoencoder, ILogger<CombinedRequestClassifier> logger) : IRequestClassifier
 {
     public async Task<ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken)
     {
         ClassificationResult staticResult = await staticRules.ClassifyAsync(request, cancellationToken);
-        ClassificationResult autoencoderResult = await autoencoder.ClassifyAsync(request, cancellationToken);
-        bool isAnomaly = staticResult.StaticRulesMatched || autoencoderResult.AutoencoderThresholdExceeded;
-        string? detectionJson = autoencoderResult.DetectionJson;
-        string? reason = staticResult.StaticRulesMatched && autoencoderResult.AutoencoderThresholdExceeded
-            ? $"{staticResult.Reason}; {autoencoderResult.Reason}"
-            : staticResult.StaticRulesMatched ? staticResult.Reason : autoencoderResult.Reason;
-        double score = autoencoderResult.AnomalyScore ?? staticResult.Score;
+        ClassificationResult autoencoderResult;
+        try
+        {
+            autoencoderResult = await autoencoder.ClassifyAsync(request, cancellationToken);
+        }
+        catch (ClassificationFailedException exception)
+        {
+            logger.LogWarning(exception, "Autoenkoder niedostępny, klasyfikacja tylko regułami statycznymi");
+            return staticResult;
+        }
+
+        bool staticUnsafe = staticResult.Verdict == Verdict.Unsafe;
+        bool autoencoderUnsafe = autoencoderResult.AutoencoderThresholdExceeded;
+        string? reason = (staticUnsafe, autoencoderUnsafe) switch
+        {
+            (true, true) => $"{staticResult.Reason}; {autoencoderResult.Reason}",
+            (true, false) => staticResult.Reason,
+            (false, true) => autoencoderResult.Reason,
+            _ => null,
+        };
         return new(
-            isAnomaly ? Verdict.Unsafe : Verdict.Safe,
-            score,
+            staticUnsafe || autoencoderUnsafe ? Verdict.Unsafe : Verdict.Safe,
+            Math.Max(staticResult.Score, autoencoderResult.Score),
             reason,
             staticResult.RuleId,
             staticResult.StaticRulesMatched,
-            autoencoderResult.AutoencoderThresholdExceeded,
+            autoencoderUnsafe,
             autoencoderResult.AnomalyScore,
-            detectionJson);
+            autoencoderResult.DetectionJson,
+            Severity.Max(staticUnsafe ? staticResult.Severity : null, autoencoderUnsafe ? autoencoderResult.Severity : null));
     }
 }

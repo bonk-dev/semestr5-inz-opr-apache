@@ -28,7 +28,7 @@ public sealed class StaticRuleClassifier(IRuleStore rules, ILogger<StaticRuleCla
         }
         ClassificationResult result = best is null
             ? ClassificationResult.Safe
-            : new(best.Score >= .5 ? Verdict.Unsafe : Verdict.Safe, best.Score, best.Name, best.Id, true);
+            : new(best.Score >= .5 ? Verdict.Unsafe : Verdict.Safe, best.Score, best.Name, best.Id, true, Severity: Severity.FromRuleScore(best.Score));
         return Task.FromResult(result);
     }
 }

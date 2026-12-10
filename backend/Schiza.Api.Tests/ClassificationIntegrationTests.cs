@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -43,7 +42,7 @@ public sealed class ClassificationIntegrationTests
     {
         StaticRuleClassifier staticClassifier = new(new FakeRuleStore(new StaticRule(1, "Path attack", null, RuleField.Path, RuleMatchType.Contains, "/attack", 1, true, DateTimeOffset.UtcNow)), NullLogger<StaticRuleClassifier>.Instance);
         FakeAnomalyDetector detector = new(new ClassificationResult(Verdict.Safe, .271828, "Autoencoder", null, false, false, .271828, "{\"is_anomaly\":false,\"anomaly_score\":0.271828}"));
-        CombinedRequestClassifier classifier = new(staticClassifier, detector);
+        CombinedRequestClassifier classifier = new(staticClassifier, detector, NullLogger<CombinedRequestClassifier>.Instance);
 
         ClassificationResult result = await classifier.ClassifyAsync(Request(path: "/attack"), CancellationToken.None);
 
@@ -51,7 +50,52 @@ public sealed class ClassificationIntegrationTests
         Assert.True(result.StaticRulesMatched);
         Assert.False(result.AutoencoderThresholdExceeded);
         Assert.Equal(.271828, result.AnomalyScore);
+        Assert.Equal(1, result.Score);
+        Assert.Equal(Severity.High, result.Severity);
         Assert.Contains("anomaly_score", result.DetectionJson, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnavailableAutoencoderFallsBackToStaticRules()
+    {
+        CombinedRequestClassifier classifier = new(
+            new StaticRuleClassifier(new FakeRuleStore(new StaticRule(1, "Path attack", null, RuleField.Path, RuleMatchType.Contains, "/attack", 1, true, DateTimeOffset.UtcNow)), NullLogger<StaticRuleClassifier>.Instance),
+            new FailingAnomalyDetector(),
+            NullLogger<CombinedRequestClassifier>.Instance);
+
+        ClassificationResult result = await classifier.ClassifyAsync(Request(path: "/attack"), CancellationToken.None);
+
+        Assert.Equal(Verdict.Unsafe, result.Verdict);
+        Assert.Equal(1, result.RuleId);
+    }
+
+    [Fact]
+    public async Task RuleBelowThresholdDoesNotMakeRequestUnsafe()
+    {
+        CombinedRequestClassifier classifier = new(
+            new StaticRuleClassifier(new FakeRuleStore(new StaticRule(1, "Weak hint", null, RuleField.Path, RuleMatchType.Contains, "/attack", .3, true, DateTimeOffset.UtcNow)), NullLogger<StaticRuleClassifier>.Instance),
+            new FakeAnomalyDetector(new ClassificationResult(Verdict.Safe, .1, "Autoencoder", null, false, false, .1, "{}", Severity.None)),
+            NullLogger<CombinedRequestClassifier>.Instance);
+
+        ClassificationResult result = await classifier.ClassifyAsync(Request(path: "/attack"), CancellationToken.None);
+
+        Assert.Equal(Verdict.Safe, result.Verdict);
+        Assert.True(result.StaticRulesMatched);
+        Assert.Null(result.Severity);
+    }
+
+    [Fact]
+    public async Task AutoencoderSeverityIsKept()
+    {
+        CombinedRequestClassifier classifier = new(
+            new StaticRuleClassifier(new FakeRuleStore(), NullLogger<StaticRuleClassifier>.Instance),
+            new FakeAnomalyDetector(new ClassificationResult(Verdict.Unsafe, .9, "Autoencoder", null, false, true, .9, "{}", Severity.Medium)),
+            NullLogger<CombinedRequestClassifier>.Instance);
+
+        ClassificationResult result = await classifier.ClassifyAsync(Request(), CancellationToken.None);
+
+        Assert.Equal(Severity.Medium, result.Severity);
+        Assert.Equal("Autoencoder", result.Reason);
     }
 
     [Fact]
@@ -59,7 +103,8 @@ public sealed class ClassificationIntegrationTests
     {
         CombinedRequestClassifier classifier = new(
             new StaticRuleClassifier(new FakeRuleStore(), NullLogger<StaticRuleClassifier>.Instance),
-            new FakeAnomalyDetector(new ClassificationResult(Verdict.Unsafe, .812345, "Autoencoder", null, false, true, .812345, "{\"is_anomaly\":true,\"anomaly_score\":0.812345}")));
+            new FakeAnomalyDetector(new ClassificationResult(Verdict.Unsafe, .812345, "Autoencoder", null, false, true, .812345, "{\"is_anomaly\":true,\"anomaly_score\":0.812345}")),
+            NullLogger<CombinedRequestClassifier>.Instance);
 
         ClassificationResult result = await classifier.ClassifyAsync(Request(), CancellationToken.None);
 
@@ -112,6 +157,11 @@ public sealed class ClassificationIntegrationTests
     private sealed class FakeAnomalyDetector(ClassificationResult result) : IAnomalyDetector
     {
         public Task<ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken) => Task.FromResult(result);
-        public Task<JsonDocument> PredictAsync(ApacheRequest request, CancellationToken cancellationToken) => Task.FromResult(JsonDocument.Parse(result.DetectionJson ?? "{}"));
+    }
+
+    private sealed class FailingAnomalyDetector : IAnomalyDetector
+    {
+        public Task<ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken) =>
+            Task.FromException<ClassificationResult>(new ClassificationFailedException("down", new HttpRequestException("down")));
     }
 }

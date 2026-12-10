@@ -18,6 +18,8 @@ public interface IFlaggedEventRepository
 {
     Task<FlaggedEvent?> GetAsync(long id, CancellationToken cancellationToken);
     Task<(IReadOnlyList<FlaggedEvent> Items, int Total)> QueryAsync(EventQuery query, CancellationToken cancellationToken);
+    Task<SecurityEvent?> GetEventAsync(long id, CancellationToken cancellationToken);
+    Task<EventPage> QueryEventsAsync(EventQuery query, CancellationToken cancellationToken);
     Task<FlaggedEvent?> AddIfNewAsync(ApacheRequest request, string rawLogLine, ClassificationResult classification, EventSource source, CancellationToken cancellationToken);
     Task<int> DeleteOlderThanAsync(DateTimeOffset cutoffUtc, CancellationToken cancellationToken);
 }

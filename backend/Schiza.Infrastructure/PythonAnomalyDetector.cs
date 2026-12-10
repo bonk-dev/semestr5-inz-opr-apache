@@ -18,9 +18,10 @@ public sealed class PythonAnomalyDetector(HttpClient client) : IAnomalyDetector
             double? score = detection.AnomalyScore;
             double responseScore = score ?? (isAnomaly ? 1.0 : 0.0);
             string detectionJson = JsonSerializer.Serialize(detection, JsonSerializerOptions.Web);
-            return new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, responseScore, detection.Severity ?? "Autoencoder", null, false, isAnomaly, score, detectionJson);
+            return new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, responseScore, "Autoencoder", null, false, isAnomaly, score, detectionJson, detection.Severity);
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException)
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException
+            || (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
             throw new ClassificationFailedException("Nie udało się uzyskać klasyfikacji z modułu Python.", exception);
         }

@@ -28,6 +28,6 @@ public sealed class FlaggedEventQueries(IFlaggedEventRepository repository)
 {
     public Task<(IReadOnlyList<FlaggedEvent> Items, int Total)> ListAsync(EventQuery query, CancellationToken cancellationToken) => repository.QueryAsync(query, cancellationToken);
     public Task<FlaggedEvent?> GetAsync(long id, CancellationToken cancellationToken) => repository.GetAsync(id, cancellationToken);
+    public Task<EventPage> ListEventsAsync(EventQuery query, CancellationToken cancellationToken) => repository.QueryEventsAsync(query, cancellationToken);
+    public Task<SecurityEvent?> GetEventAsync(long id, CancellationToken cancellationToken) => repository.GetEventAsync(id, cancellationToken);
 }
-
-public sealed record FlaggedEventPage(IReadOnlyList<FlaggedEvent> Items, int Total);

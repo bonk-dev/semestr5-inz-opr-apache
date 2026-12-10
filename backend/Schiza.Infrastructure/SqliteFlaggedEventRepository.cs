@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
@@ -53,24 +54,27 @@ public sealed class SqliteFlaggedEventRepository(IConfiguration configuration, T
     {
         bool isAnomaly = detection.IsAnomaly;
         double score = detection.AnomalyScore ?? 1.0;
-        ClassificationResult classification = new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, score, detection.Severity, null, false, isAnomaly, detection.AnomalyScore, JsonSerializer.Serialize(detection, JsonSerializerOptions.Web));
+        ClassificationResult classification = new(isAnomaly ? Verdict.Unsafe : Verdict.Safe, score, "Autoencoder", null, false, isAnomaly, detection.AnomalyScore, JsonSerializer.Serialize(detection, JsonSerializerOptions.Web), detection.Severity);
         return AddIfNewAsync(request, rawLogLine, classification, EventSource.LogAnalysis, cancellationToken);
     }
 
     public async Task<FlaggedEvent?> AddIfNewAsync(ApacheRequest request, string rawLogLine, ClassificationResult classification, EventSource source, CancellationToken cancellationToken)
     {
         string requestJson = JsonSerializer.Serialize(request, JsonSerializerOptions.Web);
-        string detectionJson = classification.DetectionJson ?? JsonSerializer.Serialize(new
-        {
-            is_anomaly = classification.Verdict == Verdict.Unsafe,
-            anomaly_score = classification.AnomalyScore,
-            static_rules_matched = classification.StaticRulesMatched,
-            autoencoder_threshold_exceeded = classification.AutoencoderThresholdExceeded,
-            reason = classification.Reason,
-            rule_id = classification.RuleId,
-        }, JsonSerializerOptions.Web);
-        string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.ToString() + "|" + rawLogLine)));
-        string severity = classification.Verdict == Verdict.Unsafe ? "high" : "safe";
+        string detectionJson = JsonSerializer.Serialize(new StoredDetection(
+            classification.Verdict == Verdict.Unsafe,
+            classification.Score,
+            classification.AnomalyScore,
+            classification.Severity,
+            classification.Reason,
+            classification.RuleId,
+            classification.StaticRulesMatched,
+            classification.AutoencoderThresholdExceeded,
+            classification.DetectionJson is { } autoencoderJson ? JsonSerializer.Deserialize<JsonElement>(autoencoderJson) : null), JsonSerializerOptions.Web);
+        // Log lines keep the key format from before Source existed, so re-reading access.log does not duplicate old events.
+        string keyInput = source == EventSource.LogAnalysis ? rawLogLine : $"{source}|{rawLogLine}";
+        string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(keyInput)));
+        string severity = classification.Severity ?? "unknown";
         try
         {
             await using SqliteConnection connection = new(_connectionString);
@@ -101,6 +105,15 @@ public sealed class SqliteFlaggedEventRepository(IConfiguration configuration, T
     }
 
     public Task<FlaggedEvent?> GetAsync(long id, CancellationToken cancellationToken) => QuerySingleAsync("WHERE Id = $id", [new("$id", id)], cancellationToken);
+
+    public async Task<SecurityEvent?> GetEventAsync(long id, CancellationToken cancellationToken) =>
+        await GetAsync(id, cancellationToken) is { } flaggedEvent ? ToSecurityEvent(flaggedEvent) : null;
+
+    public async Task<EventPage> QueryEventsAsync(EventQuery query, CancellationToken cancellationToken)
+    {
+        (IReadOnlyList<FlaggedEvent> items, int total) = await QueryAsync(query, cancellationToken);
+        return new([.. items.Select(ToSecurityEvent)], total);
+    }
 
     public async Task<int> DeleteOlderThanAsync(DateTimeOffset cutoffUtc, CancellationToken cancellationToken)
     {
@@ -158,5 +171,36 @@ public sealed class SqliteFlaggedEventRepository(IConfiguration configuration, T
         return await reader.ReadAsync(cancellationToken) ? Read(reader) : null;
     }
 
+    private static SecurityEvent ToSecurityEvent(FlaggedEvent flaggedEvent)
+    {
+        ApacheRequest request = JsonSerializer.Deserialize<ApacheRequest>(flaggedEvent.RequestJson, JsonSerializerOptions.Web)
+            ?? throw new JsonException($"Zdarzenie {flaggedEvent.Id} nie ma zapisanego żądania.");
+        StoredDetection detection = JsonSerializer.Deserialize<StoredDetection>(flaggedEvent.DetectionJson, JsonSerializerOptions.Web)
+            ?? throw new JsonException($"Zdarzenie {flaggedEvent.Id} nie ma zapisanej detekcji.");
+        bool legacy = detection.AutoencoderThresholdExceeded is null;
+        ClassificationResult classification = new(
+            Verdict.Unsafe,
+            detection.Score ?? detection.AnomalyScore ?? 1.0,
+            detection.Reason ?? "Autoencoder",
+            detection.RuleId,
+            detection.StaticRulesMatched ?? false,
+            detection.AutoencoderThresholdExceeded ?? true,
+            detection.AnomalyScore,
+            legacy ? flaggedEvent.DetectionJson : detection.Autoencoder?.GetRawText(),
+            detection.Severity);
+        return new(flaggedEvent.Id, flaggedEvent.DetectedAtUtc, Enum.Parse<EventSource>(flaggedEvent.Source), request, classification);
+    }
+
     private static FlaggedEvent Read(SqliteDataReader reader) => new(reader.GetInt64(0), DateTimeOffset.Parse(reader.GetString(1)), DateTimeOffset.Parse(reader.GetString(2)), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetString(9), reader.GetString(10));
+
+    private sealed record StoredDetection(
+        [property: JsonPropertyName("is_anomaly")] bool IsAnomaly,
+        [property: JsonPropertyName("score")] double? Score,
+        [property: JsonPropertyName("anomaly_score")] double? AnomalyScore,
+        [property: JsonPropertyName("severity")] string? Severity,
+        [property: JsonPropertyName("reason")] string? Reason,
+        [property: JsonPropertyName("rule_id")] int? RuleId,
+        [property: JsonPropertyName("static_rules_matched")] bool? StaticRulesMatched,
+        [property: JsonPropertyName("autoencoder_threshold_exceeded")] bool? AutoencoderThresholdExceeded,
+        [property: JsonPropertyName("autoencoder")] JsonElement? Autoencoder);
 }

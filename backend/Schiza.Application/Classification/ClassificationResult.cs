@@ -8,7 +8,8 @@ public sealed record ClassificationResult(
     bool StaticRulesMatched = false,
     bool AutoencoderThresholdExceeded = false,
     double? AnomalyScore = null,
-    string? DetectionJson = null)
+    string? DetectionJson = null,
+    string? Severity = null)
 {
     public static ClassificationResult Safe { get; } = new(Verdict.Safe, 0.0, null, null);
 }
