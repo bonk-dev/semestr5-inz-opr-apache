@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 using Schiza.Application;
 using Schiza.Application.Rules;
-using Schiza.Infrastructure;
 
 namespace Schiza.Api.Controllers;
 

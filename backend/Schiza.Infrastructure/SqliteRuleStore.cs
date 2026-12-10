@@ -2,7 +2,6 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 
 using Schiza.Application.Rules;
-using Schiza.Shared.Requests;
 
 namespace Schiza.Infrastructure;
 
