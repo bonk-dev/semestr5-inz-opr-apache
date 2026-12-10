@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
 using Schiza.Application;
+using Schiza.Application.Classification;
 using Schiza.Application.Rules;
 using Schiza.Shared.Requests;
 

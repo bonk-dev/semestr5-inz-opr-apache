@@ -1,9 +1,5 @@
-namespace Schiza.Application;
+namespace Schiza.Application.Classification;
 
-public sealed class ClassificationFailedException : Exception
+public sealed class ClassificationFailedException(string message, Exception innerException) : Exception(message, innerException)
 {
-    public ClassificationFailedException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
 }

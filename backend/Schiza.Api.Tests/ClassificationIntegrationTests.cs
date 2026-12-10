@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using Schiza.Application;
+using Schiza.Application.Classification;
 using Schiza.Application.Rules;
 using Schiza.Infrastructure;
 using Schiza.Shared.Requests;

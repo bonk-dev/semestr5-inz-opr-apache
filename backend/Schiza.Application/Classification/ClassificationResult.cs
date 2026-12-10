@@ -1,4 +1,4 @@
-namespace Schiza.Application;
+namespace Schiza.Application.Classification;
 
 public sealed record ClassificationResult(
     Verdict Verdict,

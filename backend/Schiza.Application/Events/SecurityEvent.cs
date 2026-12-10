@@ -1,3 +1,4 @@
+using Schiza.Application.Classification;
 using Schiza.Shared.Requests;
 
 namespace Schiza.Application.Events;

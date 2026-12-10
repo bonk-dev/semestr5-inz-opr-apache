@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 using Schiza.Application;
+using Schiza.Application.Classification;
 using Schiza.Application.Events;
 using Schiza.Shared.Requests;
 

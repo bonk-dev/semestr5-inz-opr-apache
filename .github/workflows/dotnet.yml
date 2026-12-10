@@ -73,7 +73,7 @@ jobs:
         run: dotnet restore Schiza.slnx
 
       - name: Check formatting
-        run: dotnet format Schiza.slnx --verify-no-changes --no-restore
+        run: dotnet format Schiza.slnx --verify-no-changes --no-restore --severity info
 
       - name: Build
         run: dotnet build Schiza.slnx --configuration Release --no-restore

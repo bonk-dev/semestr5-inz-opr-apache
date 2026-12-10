@@ -1,6 +1,6 @@
 using Schiza.Shared.Requests;
 
-namespace Schiza.Application;
+namespace Schiza.Application.Classification;
 
 public interface IRequestClassifier : IClassifier
 {

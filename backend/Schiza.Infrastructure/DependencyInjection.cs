@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using Schiza.Application;
+using Schiza.Application.Classification;
 using Schiza.Application.Rules;
 using Schiza.LogEngine.Parsing;
 

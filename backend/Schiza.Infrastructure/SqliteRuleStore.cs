@@ -45,7 +45,11 @@ public sealed class SqliteRuleStore(IConfiguration configuration, TimeProvider t
 
     public StaticRule Add(CreateRuleRequest request)
     {
-        ArgumentNullException.ThrowIfNull(request.Field);
+        if (!request.Field.HasValue)
+        {
+            throw new ArgumentNullException(nameof(request.Field));
+        }
+
         lock (_lock)
         {
             DateTimeOffset createdAt = time.GetUtcNow();

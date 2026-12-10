@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using Schiza.Application;
+using Schiza.Application.Classification;
 using Schiza.Shared.Requests;
 
 namespace Schiza.Infrastructure;
