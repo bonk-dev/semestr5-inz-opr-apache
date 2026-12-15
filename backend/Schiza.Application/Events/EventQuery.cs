@@ -10,5 +10,5 @@ public sealed record EventQuery(
     int? RuleId = null,
     EventSource? Source = null,
     string? Severity = null,
-    [property: Range(0, int.MaxValue)] int Skip = 0,
-    [property: Range(1, 200)] int Take = 50);
+    [Range(0, int.MaxValue)] int Skip = 0,
+    [Range(1, 200)] int Take = 50);
