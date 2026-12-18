@@ -27,15 +27,16 @@ Projekt na inżynierię oprogramownia
     ```
 
 4. Uruchom API: `dotnet run --project backend/Schiza.Api/Schiza.Api.csproj`.
-   Przy pierwszym uruchomieniu zostanie utworzony katalog i plik SQLite oraz tabela
-   `FlaggedEvents`. Worker odczytuje nowe linie z pliku wskazanego przez `ApacheLog:Path`.
+   Przy starcie API tworzy katalog i plik SQLite, nakłada migracje EF Core i przy pustej
+   tabeli `StaticRules` dodaje domyślne reguły. Worker odczytuje nowe linie z pliku
+   wskazanego przez `ApacheLog:Path`. Plik bazy sprzed przejścia na EF Core trzeba usunąć.
 5. Uruchom frontend: `cd ./frontend; npm install; npm run dev`. Vite przekazuje `/api`
    do backendu na `http://localhost:5292`.
 
 Oflagowane zdarzenia są zapisywane wyłącznie, gdy odpowiedź modułu Python ma
 `is_anomaly: true`. W bazie przechowywany jest surowy wpis Apache, sparsowane żądanie,
 pełna odpowiedź JSON detektora oraz czas zdarzenia i detekcji. Deduplikacja używa SHA-256
-surowej linii logu. Endpointy `/api/anomalies` wymagają roli `Admin`.
+źródła zdarzenia i surowej linii logu. Endpointy `/api/anomalies` wymagają roli `Admin`.
 
 ### Windows — opcjonalnie
 
@@ -76,7 +77,8 @@ API → Infrastructure (wyłącznie rejestracja DI)
 - `backend/Schiza.Application` zawiera przypadki użycia, porty repozytoriów,
   port detektora Python, kontrakty uwierzytelniania oraz kontrakty obsługiwanej
   klasyfikacji legacy.
-- `backend/Schiza.Infrastructure` zawiera SQLite, klienta HTTP Python,
+- `backend/Schiza.Infrastructure` zawiera persystencję EF Core na SQLite
+  (`Persistence/`, z migracjami), klienta HTTP Python,
   adapter `LogEngine`, worker odczytu Apache, worker retencji 30 dni oraz
   implementacje magazynów legacy.
 - `backend/Schiza.Api` zawiera kontrolery, cookie authentication, autoryzację,
@@ -84,8 +86,21 @@ API → Infrastructure (wyłącznie rejestracja DI)
 - `backend/Schiza.Shared` jest niezależnym shared kernel dla modeli żądań Apache.
 - `backend/Schiza.LogEngine` pozostaje niezależnym parserem.
 
-Kontrolery nie wykonują operacji SQLite ani komunikacji z Pythonem. Te operacje
+Kontrolery nie wykonują operacji na bazie ani komunikacji z Pythonem. Te operacje
 odbywają się przez interfejsy Application i implementacje Infrastructure.
+
+### Migracje bazy
+
+Schemat bazy jest opisany modelem EF Core w `backend/Schiza.Infrastructure/Persistence`.
+Po zmianie modelu dodaj migrację (narzędzie `dotnet-ef` jest w manifeście repozytorium):
+
+```bash
+dotnet tool restore
+dotnet ef migrations add NazwaMigracji --project backend/Schiza.Infrastructure \
+  --startup-project backend/Schiza.Api --output-dir Persistence/Migrations
+```
+
+API nakłada brakujące migracje samo przy starcie.
 
 ## Quick start: LogEngine
 

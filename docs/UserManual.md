@@ -126,11 +126,13 @@ API będzie dostępne pod adresem:
 http://localhost:5292
 ```
 
-Przy pierwszym uruchomieniu zostanie utworzona baza:
+Przy pierwszym uruchomieniu zostanie utworzona baza (schemat zakładają migracje EF Core):
 
 ```text
 ./runtime/schiza/schiza.db
 ```
+
+Jeśli ten plik został utworzony przez wersję sprzed przejścia na EF Core, usuń go przed startem.
 
 Backend odczyta przykładowy plik Apache, wyśle żądania do modułu Python i zapisze tylko zdarzenia oznaczone jako anomalne.
 

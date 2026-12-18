@@ -1,12 +1,12 @@
 using System.Net;
 
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using Schiza.Application;
 using Schiza.Application.Classification;
 using Schiza.Application.Rules;
 using Schiza.Infrastructure;
+using Schiza.Infrastructure.Persistence;
 using Schiza.Shared.Requests;
 
 namespace Schiza.Api.Tests;
@@ -116,25 +116,28 @@ public sealed class ClassificationIntegrationTests
     [Fact]
     public async Task RuleActivityIsPersistent()
     {
-        string directory = Path.Combine(Path.GetTempPath(), "schiza-tests", Guid.NewGuid().ToString("N"));
-        string databasePath = Path.Combine(directory, "rules.db");
-        try
-        {
-            IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Storage:DatabasePath"] = databasePath }).Build();
-            SqliteRuleStore first = new(configuration, TimeProvider.System);
-            await first.InitializeAsync(CancellationToken.None);
-            StaticRule rule = first.Add(new("Persistent", null, RuleField.Body, RuleMatchType.Contains, "blocked"));
-            Assert.NotNull(first.SetActive(rule.Id, false));
+        await using TestDatabase database = new();
+        RuleStore first = new(await database.OpenAsync(), TimeProvider.System);
+        StaticRule rule = first.Add(new("Persistent", null, RuleField.Body, RuleMatchType.Contains, "blocked"));
+        Assert.NotNull(first.SetActive(rule.Id, false));
 
-            SqliteRuleStore second = new(configuration, TimeProvider.System);
-            await second.InitializeAsync(CancellationToken.None);
-            Assert.False(second.Get(rule.Id)!.IsActive);
-        }
-        finally
-        {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
-        }
+        RuleStore second = new(await database.OpenAsync(), TimeProvider.System);
+        Assert.False(second.Get(rule.Id)!.IsActive);
+        Assert.True(second.Remove(rule.Id));
+        Assert.Null(second.Get(rule.Id));
+        Assert.Null(second.SetActive(rule.Id, true));
+    }
+
+    [Fact]
+    public async Task DefaultRulesAreSeededOnce()
+    {
+        await using TestDatabase database = new();
+        int seeded = new RuleStore(await database.OpenAsync(), TimeProvider.System).GetAll().Count;
+        RuleStore reopened = new(await database.OpenAsync(), TimeProvider.System);
+
+        Assert.NotEqual(0, seeded);
+        Assert.Equal(seeded, reopened.GetAll().Count);
+        Assert.Contains(reopened.GetAll(), rule => rule is { Name: "phpMyAdmin", IsActive: false, MatchType: RuleMatchType.Contains });
     }
 
     private static ApacheRequest Request(string path = "/", string? body = null) => new(

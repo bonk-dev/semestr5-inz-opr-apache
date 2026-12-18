@@ -1,9 +1,12 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using Schiza.Application;
 using Schiza.Application.Classification;
 using Schiza.Application.Rules;
+using Schiza.Infrastructure.Persistence;
 using Schiza.LogEngine.Parsing;
 
 namespace Schiza.Infrastructure;
@@ -13,13 +16,18 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IApacheLogParser, ApacheLogParser>();
-        services.AddSingleton<SqliteFlaggedEventRepository>();
-        services.AddSingleton<IFlaggedEventRepository>(services => services.GetRequiredService<SqliteFlaggedEventRepository>());
+        string connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = configuration["Storage:DatabasePath"] ?? "App_Data/schiza.db",
+            Mode = SqliteOpenMode.ReadWriteCreate,
+        }.ToString();
+        services.AddDbContextFactory<SchizaDbContext>(options => options.UseSqlite(connectionString));
+        services.AddSingleton<DatabaseInitializer>();
+        services.AddSingleton<IFlaggedEventRepository, FlaggedEventRepository>();
         services.AddSingleton<LogEventProcessor>();
         services.AddSingleton<FlaggedEventQueries>();
         services.AddSingleton<IAuthenticationService, ConfigurationAuthenticationService>();
-        services.AddSingleton<SqliteRuleStore>();
-        services.AddSingleton<IRuleStore>(services => services.GetRequiredService<SqliteRuleStore>());
+        services.AddSingleton<IRuleStore, RuleStore>();
         services.AddSingleton<StaticRuleClassifier>();
         services.AddSingleton<IRequestClassifier, CombinedRequestClassifier>();
         services.AddHostedService<ApacheLogWorker>();
