@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Scalar.AspNetCore;
 
 using Schiza.Infrastructure;
+using Schiza.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,11 +25,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-using (IServiceScope scope = app.Services.CreateScope())
-{
-    await scope.ServiceProvider.GetRequiredService<SqliteRuleStore>().InitializeAsync(CancellationToken.None);
-    await scope.ServiceProvider.GetRequiredService<SqliteFlaggedEventRepository>().InitializeAsync(CancellationToken.None);
-}
+await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
