@@ -23,9 +23,15 @@ public static class StaticRuleMatcher
             RuleField.Body => request.Body?.Content,
             _ => null,
         };
-        return value is not null && (rule.MatchType == RuleMatchType.Contains
-            ? value.Contains(rule.Pattern, StringComparison.OrdinalIgnoreCase)
-            : Regex.IsMatch(value, rule.Pattern, RegexOptions, RegexTimeout));
+        return value is not null && rule.MatchType switch
+        {
+            RuleMatchType.Contains => value.Contains(rule.Pattern, StringComparison.OrdinalIgnoreCase),
+            RuleMatchType.Equals => value.Equals(rule.Pattern, StringComparison.OrdinalIgnoreCase),
+            RuleMatchType.StartsWith => value.StartsWith(rule.Pattern, StringComparison.OrdinalIgnoreCase),
+            RuleMatchType.EndsWith => value.EndsWith(rule.Pattern, StringComparison.OrdinalIgnoreCase),
+            RuleMatchType.Regex => Regex.IsMatch(value, rule.Pattern, RegexOptions, RegexTimeout),
+            _ => false,
+        };
     }
 
     public static bool TryValidatePattern(RuleMatchType type, string pattern, out string? error)
