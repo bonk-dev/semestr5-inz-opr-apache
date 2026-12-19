@@ -17,14 +17,14 @@ export interface Option {
     label: string;
 }
 
-export const RULE_FILEDS: Option[] = [
-    {value: "Path", label:"Ścieżka"},
-    {value:"Query", label: "Query" },
-    { value: "Method", label: "Metoda" },
-    { value: "UserAgent", label: "User-Agent" },
-    { value: "Referer", label: "Referer" },
-    { value: "Host", label: "Host" },
-    { value: "ClientIp", label: "IP klienta" },
+export const RULE_FIELDS: Option[] = [
+  { value: "Path", label: "Ścieżka" },
+  { value: "Query", label: "Query" },
+  { value: "UserAgent", label: "User-Agent" },
+  { value: "Referer", label: "Referer" },
+  { value: "Host", label: "Host" },
+  { value: "RequestLine", label: "Linia żądania" },
+  { value: "Body", label: "Treść żądania" },
 ];
 
 export const MATCH_TYPES: Option[] = [
