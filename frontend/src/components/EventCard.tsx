@@ -1,5 +1,5 @@
 import type { SecurityEvent } from "../models/types";
-import { formatDate, formatDuration, isSafe, verdictLabel } from "../utils/format";
+import { formatDate, formatDuration, formatScore, isSafe, verdictLabel } from "../utils/format";
 import { Field } from "./Field";
 
 interface EventCardProps {
@@ -15,7 +15,7 @@ export function EventCard({ event }: EventCardProps) {
     <article className={`event ${isSafe(c) ? "safe" : "unsafe"}`}>
       <header>
         <strong>{verdictLabel(c)}</strong>
-        <span>wynik: {c.score}</span>
+        <span>wynik: {formatScore(c.score)}</span>
         <span className="id">#{event.id}</span>
       </header>
 
@@ -33,7 +33,7 @@ export function EventCard({ event }: EventCardProps) {
           <h3>Werdykt</h3>
           <dl>
             <Field label="Werdykt" value={verdictLabel(c)} />
-            <Field label="Wynik" value={c.score} />
+            <Field label="Wynik" value={formatScore(c.score)} />
             <Field label="Powód" value={c.reason} />
             <Field label="ID reguły" value={c.ruleId} />
           </dl>
