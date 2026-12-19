@@ -7,6 +7,7 @@
     <!-- XML doc comments become descriptions in the OpenAPI document (and in Scalar) -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <UserSecretsId>67a29de7-b240-4b5c-ae51-b2f21dbfeeb9</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

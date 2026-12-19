@@ -2,6 +2,7 @@ import { Navigate, NavLink, Outlet, Route, Routes } from "react-router";
 import RequireAuth from "./components/RequireAuth";
 import EventsPage from "./pages/EventsPage";
 import BlockedIpsPage from "./pages/BlockedIpsPage";
+import RulesPage from "./pages/RulesPage";
 import LoginPage from "./pages/LoginPage";
 import { useAuth } from "./stores/useAuth";
 
@@ -20,6 +21,7 @@ function Layout() {
         <nav className="side-nav" aria-label="Widoki">
           <NavLink to="/" end>Zdarzenia</NavLink>
           <NavLink to="/blocked">Zablokowane IP</NavLink>
+          <NavLink to="/rules">Reguły</NavLink>
         </nav>
 
         <div className="sidebar-foot">
@@ -44,6 +46,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<EventsPage />} />
           <Route path="blocked" element={<BlockedIpsPage />} />
+          <Route path="rules" element={<RulesPage />} />
         </Route>
       </Route>
 
