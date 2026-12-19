@@ -44,14 +44,14 @@ export function useRules() {
         try{
             setRules(await fetchRules());
         } catch (e){
-            setActionError(`Reguła została dodana, ale nie udąło się odświeżyć listy ${getErrorMessage(e,"")}`.trim());
+            setActionError(`Reguła została dodana, ale nie udało się odświeżyć listy: ${getErrorMessage(e, "nieznany błąd")}`);
             setReloadKey((k) => k+1);
         }
     },[]);
 
 
     const toggle = useCallback(async (rule: Rule) => {
-        setActionError(error);
+        setActionError(null);
         setBusyId(rule.id);
         try{
             await setRuleActive(rule.id, !rule.isActive);

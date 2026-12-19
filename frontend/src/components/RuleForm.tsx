@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { MATCH_TYPES, RULE_FILEDS } from "../models/rules";
+import { MATCH_TYPES, RULE_FIELDS } from "../models/rules";
 import type { NewRule } from "../models/rules";
 import { getErrorMessage } from "../utils/errors";
 
@@ -12,7 +12,7 @@ interface RuleFormProps {
 const initial = {
     name: "",
     description: "",
-    field: RULE_FILEDS[0].value,
+    field: RULE_FIELDS[0].value,
     matchType: MATCH_TYPES[0].value,
     pattern: "",
     score: "1",
@@ -87,7 +87,7 @@ export function RuleForm({ onCreate, onClose }: RuleFormProps){
             <label className="form-field">
                 <span>Pole</span>
                 <select value={values.field} onChange={(e) => set("field", e.target.value)}>
-                    {RULE_FILEDS.map((o) => (
+                    {RULE_FIELDS.map((o) => (
                         <option key={o.value} value={o.value}>
                             {o.label}
                         </option>

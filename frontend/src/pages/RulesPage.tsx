@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { RuleForm } from "../components/RuleForm";
-import { MATCH_TYPES, RULE_FILEDS, labelOf } from "../models/rules";
+import { MATCH_TYPES, RULE_FIELDS, labelOf } from "../models/rules";
 import type { Rule } from "../models/rules";
 import { useRules } from "../stores/useRules";
 import { formatDate } from "../utils/format";
@@ -62,7 +62,7 @@ export default function RulesPage() {
                                         <strong>{r.name}</strong>
                                         {r.description && <span>{r.description}</span>}
                                     </td>
-                                    <td>{labelOf(RULE_FILEDS, r.field)}</td>
+                                    <td>{labelOf(RULE_FIELDS, r.field)}</td>
                                     <td>{labelOf(MATCH_TYPES, r.matchType)}</td>
                                     <td>
                                         <code>{r.pattern}</code>
