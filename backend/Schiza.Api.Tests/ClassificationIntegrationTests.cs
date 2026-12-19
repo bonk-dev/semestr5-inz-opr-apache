@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -13,6 +14,16 @@ namespace Schiza.Api.Tests;
 
 public sealed class ClassificationIntegrationTests
 {
+    [Fact]
+    public void ResultWritesVerdictAsString()
+    {
+        ClassificationResult result = new(Verdict.Unsafe, 1, "Test", null, true, false, null, null);
+
+        string json = JsonSerializer.Serialize(result, JsonSerializerOptions.Web);
+
+        Assert.Contains("\"verdict\":\"Unsafe\"", json, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task StaticRuleMatchesRequestBody()
     {
