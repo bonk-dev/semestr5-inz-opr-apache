@@ -17,7 +17,7 @@ export interface Option {
     label: string;
 }
 
-export const RULE_FIELDS: Option[] = [
+export const RULE_FILEDS: Option[] = [
   { value: "Path", label: "Ścieżka" },
   { value: "Query", label: "Query" },
   { value: "UserAgent", label: "User-Agent" },
