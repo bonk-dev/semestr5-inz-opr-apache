@@ -3,6 +3,8 @@ import type { Classification } from "../models/types";
 export const formatDate = (iso: string): string =>
     new Date(iso).toLocaleString("pl-PL");
 
+export const formatScore = (score: number): string => score.toFixed(2);
+
 export const isSafe = (c: Classification): boolean =>
   c.verdict.toLowerCase() === "safe";
 

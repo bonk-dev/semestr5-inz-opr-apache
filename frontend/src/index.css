@@ -312,12 +312,34 @@ tbody tr:hover:not(.details) {
   white-space: nowrap;
 }
 
-.events-table td code {
-  display: inline-block;
-  max-width: 320px;
+.events-table .cell-request {
+  width: 100%;
+  min-width: 12rem;
+  max-width: 0;
+}
+
+.events-table .cell-request code {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  vertical-align: bottom;
+}
+
+.events-table .cell-actions {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+}
+
+.events-table th.cell-actions {
+  background: var(--surface-2);
+}
+
+.events-table tr.unsafe .cell-actions {
+  background: linear-gradient(var(--unsafe-wash), var(--unsafe-wash)), var(--surface);
+}
+
+.events-table tbody tr:hover:not(.details) .cell-actions {
+  background: var(--surface-2);
 }
 
 .events-table tr.unsafe {
