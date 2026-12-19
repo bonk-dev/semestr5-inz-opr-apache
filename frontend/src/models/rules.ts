@@ -28,7 +28,7 @@ export const RULE_FILEDS: Option[] = [
 ];
 
 export const MATCH_TYPES: Option[] = [
-    {value: "Contins", label: "Zawiera"},
+    {value: "Contains", label: "Zawiera"},
     {value: "Equals", label: "Równa się"},
     {value: "StartsWith", label: "Zaczyna się od"},
     {value: "EndsWith", label: "Kończy się na"},
