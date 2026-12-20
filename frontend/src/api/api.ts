@@ -1,7 +1,7 @@
 import type { EventsResponse } from "../models/types";
 import {PAGE_SIZE} from "../constants";
 import { apiClient } from "./apiClient";
-import type { BlockedIp } from "../models/blockips";
+import type { BlockedIp, NewBlockedIp } from "../models/blockips";
 import type { LoginRequest, User } from "../models/auth";
 import type { Rule, NewRule } from "../models/rules";
 
@@ -69,4 +69,12 @@ export async function deleteRule(id: number): Promise<void>{
 
 export async function setRuleActive(id: number, isActive: boolean): Promise<void> {
     await apiClient.post(`/rules/${id}/${isActive ? "activate" : "deactivate"}`);
+}
+
+export async function addBlockedIp(entry: NewBlockedIp): Promise<void> {
+    await apiClient.post("/blocked-ips", entry);
+}
+
+export async function deleteBlockedIp(ip: string): Promise<void> {
+    await apiClient.delete(`/blocked-ips/${ip}`);
 }
