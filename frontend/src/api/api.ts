@@ -1,7 +1,7 @@
 import type { EventsResponse } from "../models/types";
 import {PAGE_SIZE} from "../constants";
 import { apiClient } from "./apiClient";
-import type { BlockedIp } from "../models/blockips";
+import type { BlockedIp, NewBlockedIp } from "../models/blockips";
 import type { LoginRequest, User } from "../models/auth";
 import type { Rule, NewRule } from "../models/rules";
 
