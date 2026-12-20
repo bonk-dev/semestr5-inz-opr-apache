@@ -70,3 +70,11 @@ export async function deleteRule(id: number): Promise<void>{
 export async function setRuleActive(id: number, isActive: boolean): Promise<void> {
     await apiClient.post(`/rules/${id}/${isActive ? "activate" : "deactivate"}`);
 }
+
+export async function addBlockedIp(entry: NewBlockedIp): Promise<void> {
+    await apiClient.post("/blocked-ips", entry);
+}
+
+export async function deleteBlockedIp(ip: string): Promise<void> {
+    await apiClient.delete(`/blocked-ips/${ip}`);
+}
