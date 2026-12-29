@@ -56,6 +56,36 @@ namespace Schiza.Infrastructure.Persistence.Migrations
                     b.ToTable("StaticRules", (string)null);
                 });
 
+            modelBuilder.Entity("Schiza.Domain.BlockedIp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IpAddress")
+                        .IsRequired()
+                        .HasMaxLength(45)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("IpAddress");
+
+                    b.ToTable("BlockedIps", (string)null);
+                });
+
             modelBuilder.Entity("Schiza.Domain.FlaggedEvent", b =>
                 {
                     b.Property<long>("Id")
