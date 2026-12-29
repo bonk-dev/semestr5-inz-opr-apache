@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 
 using Schiza.Application;
-using Schiza.Application.BlockedIps;
 using Schiza.Application.Classification;
 using Schiza.Shared.Requests;
 
