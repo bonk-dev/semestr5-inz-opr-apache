@@ -10,6 +10,7 @@ public sealed class SchizaDbContext(DbContextOptions<SchizaDbContext> options) :
 {
     public DbSet<FlaggedEvent> FlaggedEvents => Set<FlaggedEvent>();
     public DbSet<StaticRule> StaticRules => Set<StaticRule>();
+    public DbSet<BlockedIp> BlockedIps => Set<BlockedIp>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SchizaDbContext).Assembly);

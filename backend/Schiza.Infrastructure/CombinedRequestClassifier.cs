@@ -6,10 +6,20 @@ using Schiza.Shared.Requests;
 
 namespace Schiza.Infrastructure;
 
-public sealed class CombinedRequestClassifier(StaticRuleClassifier staticRules, IAnomalyDetector autoencoder, ILogger<CombinedRequestClassifier> logger) : IRequestClassifier
+public sealed class CombinedRequestClassifier(
+    StaticRuleClassifier staticRules,
+    IAnomalyDetector autoencoder,
+    ILogger<CombinedRequestClassifier> logger,
+    IBlockedIpStore? blockedIps = null,
+    TimeProvider? time = null) : IRequestClassifier
 {
     public async Task<ClassificationResult> ClassifyAsync(ApacheRequest request, CancellationToken cancellationToken)
     {
+        if (blockedIps is not null && await blockedIps.IsBlockedAsync(request.ClientIp.ToString(), (time ?? TimeProvider.System).GetUtcNow(), cancellationToken))
+        {
+            return new(Verdict.Unsafe, 1.0, "Blocked IP", null, Severity: Severity.High);
+        }
+
         ClassificationResult staticResult = await staticRules.ClassifyAsync(request, cancellationToken);
         ClassificationResult autoencoderResult;
         try

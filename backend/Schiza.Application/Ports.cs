@@ -1,3 +1,4 @@
+using Schiza.Application.BlockedIps;
 using Schiza.Application.Classification;
 using Schiza.Application.Events;
 using Schiza.Domain;
@@ -22,6 +23,14 @@ public interface IFlaggedEventRepository
     Task<EventPage> QueryEventsAsync(EventQuery query, CancellationToken cancellationToken);
     Task<FlaggedEvent?> AddIfNewAsync(ApacheRequest request, string rawLogLine, ClassificationResult classification, EventSource source, CancellationToken cancellationToken);
     Task<int> DeleteOlderThanAsync(DateTimeOffset cutoffUtc, CancellationToken cancellationToken);
+}
+
+public interface IBlockedIpStore
+{
+    Task<IReadOnlyList<BlockedIp>> GetAllAsync(CancellationToken cancellationToken);
+    Task<BlockedIp?> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken);
+    Task<bool> RemoveAsync(int id, CancellationToken cancellationToken);
+    Task<bool> IsBlockedAsync(string ipAddress, DateTimeOffset now, CancellationToken cancellationToken);
 }
 
 public interface IPasswordVerifier

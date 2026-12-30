@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddDbContextFactory<SchizaDbContext>(options => options.UseSqlite(connectionString));
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<IFlaggedEventRepository, FlaggedEventRepository>();
+        services.AddSingleton<IBlockedIpStore, BlockedIpStore>();
         services.AddSingleton<LogEventProcessor>();
         services.AddSingleton<FlaggedEventQueries>();
         services.AddSingleton<IAuthenticationService, ConfigurationAuthenticationService>();
