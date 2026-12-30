@@ -25,6 +25,7 @@ public sealed class BlockedIpsController(IBlockedIpStore blockedIps) : Controlle
     [HttpPost]
     [ProducesResponseType<BlockedIpResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<BlockedIpResponse>> Create(CreateBlockedIpRequest request, CancellationToken cancellationToken)
     {
         if (!IPAddress.TryParse(request.Ip, out _))
@@ -33,7 +34,12 @@ public sealed class BlockedIpsController(IBlockedIpStore blockedIps) : Controlle
             return ValidationProblem(ModelState);
         }
 
-        BlockedIp blockedIp = await blockedIps.AddAsync(request, cancellationToken);
+        BlockedIp? blockedIp = await blockedIps.AddAsync(request, cancellationToken);
+        if (blockedIp is null)
+        {
+            return Problem("The IP address is already blocked.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         BlockedIpResponse response = BlockedIpResponse.FromEntity(blockedIp);
         return CreatedAtAction(nameof(GetAll), response);
     }

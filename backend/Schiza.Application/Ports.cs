@@ -28,7 +28,7 @@ public interface IFlaggedEventRepository
 public interface IBlockedIpStore
 {
     Task<IReadOnlyList<BlockedIp>> GetAllAsync(CancellationToken cancellationToken);
-    Task<BlockedIp> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken);
+    Task<BlockedIp?> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken);
     Task<bool> RemoveAsync(int id, CancellationToken cancellationToken);
     Task<bool> IsBlockedAsync(string ipAddress, DateTimeOffset now, CancellationToken cancellationToken);
 }

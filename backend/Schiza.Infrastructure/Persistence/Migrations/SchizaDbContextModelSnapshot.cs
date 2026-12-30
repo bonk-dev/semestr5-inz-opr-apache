@@ -81,7 +81,8 @@ namespace Schiza.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ExpiresAt");
 
-                    b.HasIndex("IpAddress");
+                    b.HasIndex("IpAddress")
+                        .IsUnique();
 
                     b.ToTable("BlockedIps", (string)null);
                 });

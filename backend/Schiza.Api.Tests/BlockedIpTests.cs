@@ -23,10 +23,42 @@ public sealed class BlockedIpTests
         IDbContextFactory<SchizaDbContext> factory = await database.OpenAsync();
         BlockedIpStore store = new(factory, TimeProvider.System);
 
-        BlockedIp blockedIp = await store.AddAsync(new("127.0.0.1", "Expired", DateTimeOffset.UtcNow.AddMinutes(-1)), CancellationToken.None);
+        BlockedIp? blockedIp = await store.AddAsync(new("127.0.0.1", "Expired", DateTimeOffset.UtcNow.AddMinutes(-1)), CancellationToken.None);
 
+        Assert.NotNull(blockedIp);
         Assert.False(await store.IsBlockedAsync(blockedIp.IpAddress, DateTimeOffset.UtcNow, CancellationToken.None));
         Assert.Single(await store.GetAllAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ActiveBlockedIpCannotBeAddedTwice()
+    {
+        await using TestDatabase database = new();
+        IDbContextFactory<SchizaDbContext> factory = await database.OpenAsync();
+        BlockedIpStore store = new(factory, TimeProvider.System);
+
+        BlockedIp? first = await store.AddAsync(new("127.0.0.1", "First", null), CancellationToken.None);
+        BlockedIp? second = await store.AddAsync(new("127.0.0.1", "Second", null), CancellationToken.None);
+
+        Assert.NotNull(first);
+        Assert.Null(second);
+        Assert.True(await store.RemoveAsync(first.Id, CancellationToken.None));
+        Assert.False(await store.IsBlockedAsync("127.0.0.1", DateTimeOffset.UtcNow, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ExpiredBlockedIpCanBeBlockedAgain()
+    {
+        await using TestDatabase database = new();
+        IDbContextFactory<SchizaDbContext> factory = await database.OpenAsync();
+        BlockedIpStore store = new(factory, TimeProvider.System);
+
+        await store.AddAsync(new("127.0.0.1", "Expired", DateTimeOffset.UtcNow.AddMinutes(-1)), CancellationToken.None);
+        BlockedIp? renewed = await store.AddAsync(new("127.0.0.1", "Renewed", null), CancellationToken.None);
+
+        Assert.NotNull(renewed);
+        Assert.Equal("Renewed", Assert.Single(await store.GetAllAsync(CancellationToken.None)).Reason);
+        Assert.True(await store.IsBlockedAsync("127.0.0.1", DateTimeOffset.UtcNow, CancellationToken.None));
     }
 
     [Fact]
@@ -46,6 +78,7 @@ public sealed class BlockedIpTests
 
         Assert.Equal(Verdict.Unsafe, result.Verdict);
         Assert.Equal("Blocked IP", result.Reason);
+        Assert.Equal(Severity.High, result.Severity);
         Assert.Equal(0, detector.CallCount);
         Assert.Null(result.RuleId);
     }
@@ -59,7 +92,7 @@ public sealed class BlockedIpTests
     private sealed class FakeBlockedIpStore(bool blocked) : IBlockedIpStore
     {
         public Task<IReadOnlyList<BlockedIp>> GetAllAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<BlockedIp> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<BlockedIp?> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<bool> RemoveAsync(int id, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<bool> IsBlockedAsync(string ipAddress, DateTimeOffset now, CancellationToken cancellationToken) => Task.FromResult(blocked);
     }

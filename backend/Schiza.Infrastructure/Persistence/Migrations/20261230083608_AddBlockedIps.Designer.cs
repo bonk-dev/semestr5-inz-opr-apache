@@ -11,7 +11,7 @@ using Schiza.Infrastructure.Persistence;
 namespace Schiza.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(SchizaDbContext))]
-    [Migration("20261229185746_AddBlockedIps")]
+    [Migration("20261230083608_AddBlockedIps")]
     partial class AddBlockedIps
     {
         /// <inheritdoc />
@@ -84,7 +84,8 @@ namespace Schiza.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ExpiresAt");
 
-                    b.HasIndex("IpAddress");
+                    b.HasIndex("IpAddress")
+                        .IsUnique();
 
                     b.ToTable("BlockedIps", (string)null);
                 });

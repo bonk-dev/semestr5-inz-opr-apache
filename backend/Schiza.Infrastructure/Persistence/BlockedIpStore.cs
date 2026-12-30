@@ -1,5 +1,6 @@
 using System.Net;
 
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 using Schiza.Application;
@@ -10,6 +11,8 @@ namespace Schiza.Infrastructure.Persistence;
 
 public sealed class BlockedIpStore(IDbContextFactory<SchizaDbContext> contextFactory, TimeProvider time) : IBlockedIpStore
 {
+    private const int SqliteConstraintViolation = 19;
+
     public async Task<IReadOnlyList<BlockedIp>> GetAllAsync(CancellationToken cancellationToken)
     {
         await using SchizaDbContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -20,20 +23,33 @@ public sealed class BlockedIpStore(IDbContextFactory<SchizaDbContext> contextFac
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<BlockedIp> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken)
+    public async Task<BlockedIp?> AddAsync(CreateBlockedIpRequest request, CancellationToken cancellationToken)
     {
+        DateTimeOffset now = time.GetUtcNow();
         BlockedIp blockedIp = new()
         {
             IpAddress = Normalize(request.Ip),
             Reason = request.Reason,
-            CreatedAt = time.GetUtcNow(),
+            CreatedAt = now,
             ExpiresAt = request.ExpiresAt?.ToUniversalTime(),
         };
 
         await using SchizaDbContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        await context.BlockedIps
+            .Where(existing => existing.IpAddress == blockedIp.IpAddress && existing.ExpiresAt <= now)
+            .ExecuteDeleteAsync(cancellationToken);
+
         context.BlockedIps.Add(blockedIp);
-        await context.SaveChangesAsync(cancellationToken);
-        return blockedIp;
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+            return blockedIp;
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintViolation })
+        {
+            return null;
+        }
     }
 
     public async Task<bool> RemoveAsync(int id, CancellationToken cancellationToken)

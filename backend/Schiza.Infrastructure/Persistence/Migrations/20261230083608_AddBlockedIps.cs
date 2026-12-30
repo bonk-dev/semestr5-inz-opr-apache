@@ -35,7 +35,8 @@ namespace Schiza.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_BlockedIps_IpAddress",
                 table: "BlockedIps",
-                column: "IpAddress");
+                column: "IpAddress",
+                unique: true);
         }
 
         /// <inheritdoc />
