@@ -23,21 +23,9 @@ export async function fetchEvents(
     return data;
 }
 
-type RawBlockedIp = string | { ip: string; reason?: string };
-
 export async function fetchBlockedIPs(signal?: AbortSignal): Promise<BlockedIp[]> {
-    const { data } = await apiClient.get<RawBlockedIp[] | { items: RawBlockedIp[] }>(
-        "/blocked-ips",
-        { signal },
-    );
-
-    const raw =Array.isArray(data) ? data : data.items ?? [];
-
-    return raw.map( (r) =>
-    typeof r === "string"
-      ? { ip: r, reason: null }
-      : { ip: r.ip,reason: r.reason ?? null }
-    );
+    const { data } = await apiClient.get<BlockedIp[]>("/blocked-ips", { signal });
+    return data;
 }
 
 export async function login(request: LoginRequest): Promise<User> {
@@ -75,6 +63,6 @@ export async function addBlockedIp(entry: NewBlockedIp): Promise<void> {
     await apiClient.post("/blocked-ips", entry);
 }
 
-export async function deleteBlockedIp(ip: string): Promise<void> {
-    await apiClient.delete(`/blocked-ips/${ip}`);
+export async function deleteBlockedIp(id: number): Promise<void> {
+    await apiClient.delete(`/blocked-ips/${id}`);
 }

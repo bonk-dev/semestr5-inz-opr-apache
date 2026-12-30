@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import type { FormEvent } from "react";
 import type { NewBlockedIp } from "../models/blockips";
 import { getErrorMessage } from "../utils/errors";
@@ -31,7 +32,11 @@ export function BlockIpForm({onAdd, onClose} : BlockIpFormProps) {
             await onAdd({ ip: value, reason: reason.trim() || null });
             onClose();
         } catch (e) {
-            setError(getErrorMessage(e, "Nie udało się zablokować adresu"));
+            if (axios.isAxiosError(e) && e.response?.status === 409) {
+                setError("Ten adres jest już zablokowany");
+            } else {
+                setError(getErrorMessage(e, "Nie udało się zablokować adresu"));
+            }
         } finally {
             setSubmitting(false);
         }

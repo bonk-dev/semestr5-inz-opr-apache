@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { BlockIpForm } from "../components/BlockIpForm";
 import { useBlockedIps } from "../stores/useBlockedIps";
+import type { BlockedIp } from "../models/blockips";
 
 export default function BlockedIpsPage() {
-  const { items, loading, error, actionError, busyIp, retry, add, remove } = useBlockedIps();
+  const { items, loading, error, actionError, busyId, retry, add, remove } = useBlockedIps();
   const [showForm, setShowForm] = useState(false);
 
-  const handleRemove = (ip: string) => {
-    if (window.confirm(`Odblokować adres ${ip}?`)) remove(ip);
+  const handleRemove = ({ id, ip }: BlockedIp) => {
+    if (window.confirm(`Odblokować adres ${ip}?`)) remove(id);
   };
 
   return (
@@ -47,14 +48,14 @@ export default function BlockedIpsPage() {
             </thead>
             <tbody>
               {items.map((b) => (
-                <tr key={b.ip}>
+                <tr key={b.id}>
                   <td className="cell-ip">{b.ip}</td>
                   <td>{b.reason ?? "—"}</td>
                   <td>
                     <button
                       className="danger"
-                      disabled={busyIp === b.ip}
-                      onClick={() => handleRemove(b.ip)}
+                      disabled={busyId === b.id}
+                      onClick={() => handleRemove(b)}
                     >
                       Odblokuj
                     </button>

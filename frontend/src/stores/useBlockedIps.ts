@@ -9,7 +9,7 @@ export function useBlockedIps() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [busyIp, setBusyIp] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -52,18 +52,18 @@ export function useBlockedIps() {
     }
   }, []);
 
-  const remove = useCallback(async (ip: string) => {
+  const remove = useCallback(async (id: number) => {
     setActionError(null);
-    setBusyIp(ip);
+    setBusyId(id);
     try {
-      await deleteBlockedIp(ip);
-      setItems((prev) => prev.filter((b) => b.ip !== ip));
+      await deleteBlockedIp(id);
+      setItems((prev) => prev.filter((b) => b.id !== id));
     } catch (e) {
       setActionError(getErrorMessage(e, "Nie udało się odblokować adresu"));
     } finally {
-      setBusyIp(null);
+      setBusyId(null);
     }
   }, []);
 
-  return { items, loading, error, actionError, busyIp, retry, add, remove };
+  return { items, loading, error, actionError, busyId, retry, add, remove };
 }
