@@ -17,7 +17,7 @@ public sealed class CombinedRequestClassifier(
     {
         if (blockedIps is not null && await blockedIps.IsBlockedAsync(request.ClientIp.ToString(), (time ?? TimeProvider.System).GetUtcNow(), cancellationToken))
         {
-            return new(Verdict.Unsafe, 1.0, "Blocked IP", null);
+            return new(Verdict.Unsafe, 1.0, "Blocked IP", null, Severity: Severity.High);
         }
 
         ClassificationResult staticResult = await staticRules.ClassifyAsync(request, cancellationToken);
