@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import type { FormEvent } from "react";
 import { MATCH_TYPES, RULE_FIELDS } from "../models/rules";
 import type { NewRule } from "../models/rules";
@@ -51,7 +52,11 @@ export function RuleForm({ onCreate, onClose }: RuleFormProps){
       });
       onClose();
     } catch (err) {
-        setError(getErrorMessage(err,"Nie udało się utworzyć reguły"));
+        if (values.matchType === "Regex" && axios.isAxiosError(err) && err.response?.data?.errors?.Pattern) {
+            setError("Wzór nie jest poprawnym wyrażeniem regularnym");
+        } else {
+            setError(getErrorMessage(err,"Nie udało się utworzyć reguły"));
+        }
     } finally {
         setSubmitting(false);
     }
@@ -61,7 +66,7 @@ export function RuleForm({ onCreate, onClose }: RuleFormProps){
         <h2>Nowa reguła</h2>
 
         <div className="form-grid">
-            <label className="form-filed">
+            <label className="form-field">
                 <span>Nazwa</span>
                 <input
                   value={values.name}
@@ -71,7 +76,7 @@ export function RuleForm({ onCreate, onClose }: RuleFormProps){
                 />
             </label>
 
-            <label className="form-filed">
+            <label className="form-field">
                 <span>Wynik (0-1)</span>
                 <input
                   type="number"
